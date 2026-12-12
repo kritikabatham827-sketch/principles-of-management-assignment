@@ -1,0 +1,1699 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Factory Quest — Kritika (BMSVLM26024)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #101827;
+      --bg-panel: #1e293b;
+      --accent-sky: #38bdf8;
+      --accent-gold: #facc15;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #101827;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 0%, rgba(250, 204, 21, 0.10), transparent 32%),
+        linear-gradient(180deg, #101827 0%, #0b111d 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .panel-card {
+      background-color: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 1.25rem;
+      box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.75);
+    }
+
+    .game-btn {
+      border-radius: 0.875rem;
+      font-weight: 700;
+      transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      cursor: pointer;
+    }
+
+    .game-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .game-btn:active:not(:disabled) {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    .game-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .diff-pill.active {
+      background-color: #38bdf8;
+      color: #0b111d;
+      border-color: #7dd3fc;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.3);
+    }
+
+    #belt-canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+      border-radius: 1rem;
+      background: linear-gradient(180deg, #0f172a 0%, #172236 100%);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #print-certificate-area {
+        box-shadow: none !important;
+        border: 4px solid #eab308 !important;
+        background: #fefce8 !important;
+        color: #1f2937 !important;
+        margin: 0 auto !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-400 selection:text-slate-950">
+  <!-- Top Header Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-700/70 bg-[#1e293b]/95 backdrop-blur no-print">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <button type="button" id="brand-home-btn" class="flex items-center gap-3 text-left focus:outline-none">
+        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-400/15 text-2xl border border-sky-400/30">🏭</span>
+        <div>
+          <div class="text-lg sm:text-xl font-black tracking-tight text-[#38bdf8]">FACTORY QUEST</div>
+          <div class="text-[11px] font-medium text-slate-300">Scientific Management Adventure · F.W. Taylor</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="header-screen-badge" class="rounded-full border border-sky-400/30 bg-[#101827] px-3 py-1 text-xs font-bold tracking-wider text-[#38bdf8] uppercase">
+          HOME
+        </span>
+        <button type="button" id="sound-toggle-btn" class="game-btn border border-slate-600 bg-[#101827] px-3 py-1.5 text-xs font-bold text-slate-100">
+          🔊 Sound: ON
+        </button>
+        <button type="button" id="voice-toggle-btn" class="game-btn border border-slate-600 bg-[#101827] px-3 py-1.5 text-xs font-bold text-amber-300">
+          🗣️ Voice: ON
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+    <!-- Live Stats Bar -->
+    <section aria-label="Live Player Statistics" class="panel-card mb-6 p-3.5 sm:p-4 no-print">
+      <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-5 sm:gap-3">
+        <div class="flex items-center justify-between rounded-xl border border-amber-400/25 bg-[#101827] px-3.5 py-2.5">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Coins</div>
+            <div id="stat-coins" class="text-base sm:text-lg font-extrabold text-[#facc15]">0</div>
+          </div>
+          <span class="text-xl">🪙</span>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl border border-sky-400/25 bg-[#101827] px-3.5 py-2.5">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">XP</div>
+            <div id="stat-xp" class="text-base sm:text-lg font-extrabold text-[#38bdf8]">0</div>
+          </div>
+          <span class="text-xl">⭐</span>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl border border-orange-400/25 bg-[#101827] px-3.5 py-2.5">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Streak</div>
+            <div id="stat-streak" class="text-base sm:text-lg font-extrabold text-orange-400">0</div>
+          </div>
+          <span class="text-xl">🔥</span>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl border border-emerald-400/25 bg-[#101827] px-3.5 py-2.5">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Best Streak</div>
+            <div id="stat-best-streak" class="text-base sm:text-lg font-extrabold text-[#22c55e]">0</div>
+          </div>
+          <span class="text-xl">⚡</span>
+        </div>
+
+        <div class="col-span-2 flex items-center justify-between rounded-xl border border-purple-400/25 bg-[#101827] px-3.5 py-2.5 sm:col-span-1">
+          <div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Missions</div>
+            <div id="stat-missions" class="text-base sm:text-lg font-extrabold text-purple-300">0/6</div>
+          </div>
+          <span class="text-xl">🏅</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notification Banner (replaces alert/confirm) -->
+    <div id="status-banner" class="hidden mb-5 rounded-xl border px-4 py-3 text-sm font-semibold no-print" role="status"></div>
+
+    <!-- =========================================================
+         1. HOME SCREEN
+         ========================================================= -->
+    <section id="screen-home" class="space-y-6">
+      <div class="panel-card overflow-hidden p-6 sm:p-8">
+        <div class="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div class="space-y-4 lg:col-span-7">
+            <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/35 bg-sky-400/10 px-3.5 py-1 text-xs font-bold tracking-wider text-[#38bdf8] uppercase">
+              Principles of Management Assignment
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-white">
+              FACTORY QUEST <span class="text-[#facc15]">⚙️</span>
+            </h1>
+
+            <p class="text-base sm:text-lg font-semibold text-sky-200">
+              The Scientific Management Adventure
+            </p>
+
+            <p class="text-sm sm:text-base leading-relaxed text-slate-300">
+              Your manufacturing plant faces slow packaging, machine skill gaps, target disputes, unclear planning roles, inconsistent product quality, and unaligned incentives. Step into the role of Factory Manager and apply <strong class="text-white">F.W. Taylor’s Scientific Management</strong> principles to restore peak performance.
+            </p>
+
+            <!-- Difficulty Selector -->
+            <div class="pt-2">
+              <div class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                Select Mission Timer Difficulty
+              </div>
+              <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                <button type="button" data-diff="Easy" class="diff-pill game-btn rounded-xl border border-slate-600 bg-[#101827] px-4 py-3 text-left text-slate-100">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold">Easy</span>
+                    <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-[#22c55e]">45s</span>
+                  </div>
+                  <div class="mt-0.5 text-xs opacity-80">Relaxed pace · +100 base</div>
+                </button>
+
+                <button type="button" data-diff="Medium" class="diff-pill active game-btn rounded-xl border border-slate-600 bg-[#101827] px-4 py-3 text-left text-slate-100">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold">Medium</span>
+                    <span class="rounded bg-sky-500/20 px-2 py-0.5 text-xs font-bold text-[#38bdf8]">30s</span>
+                  </div>
+                  <div class="mt-0.5 text-xs opacity-80">Balanced pace · +150 base</div>
+                </button>
+
+                <button type="button" data-diff="Expert" class="diff-pill game-btn rounded-xl border border-slate-600 bg-[#101827] px-4 py-3 text-left text-slate-100">
+                  <div class="flex items-center justify-between">
+                    <span class="font-extrabold">Expert</span>
+                    <span class="rounded bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-[#facc15]">20s</span>
+                  </div>
+                  <div class="mt-0.5 text-xs opacity-80">Fast-paced · +200 base</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col gap-3 pt-3 sm:flex-row">
+              <button type="button" id="start-game-btn" class="game-btn flex-1 bg-[#22c55e] px-6 py-3.5 text-base font-extrabold text-slate-950 shadow-lg shadow-emerald-950/50">
+                🚀 START GAME
+              </button>
+              <button type="button" id="open-how-btn" class="game-btn border border-sky-400/40 bg-[#101827] px-5 py-3.5 text-sm font-bold text-[#38bdf8]">
+                📖 HOW TO PLAY
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Identity Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl border border-[#facc15]/40 bg-[#101827] p-5 sm:p-6">
+              <div class="flex items-center gap-4 border-b border-slate-800 pb-4">
+                <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-amber-400/15 text-4xl border border-amber-400/30">
+                  👩‍🏭
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-widest text-slate-400">Presented By</div>
+                  <div class="text-2xl font-black text-[#facc15]">Kritika</div>
+                  <div class="text-sm font-bold text-sky-300">Roll Number: BMSVLM26024</div>
+                </div>
+              </div>
+
+              <div class="mt-4 space-y-2.5 text-sm text-slate-300">
+                <div class="flex items-center justify-between rounded-lg bg-[#1e293b] px-3 py-2">
+                  <span class="text-slate-400">Course</span>
+                  <span class="font-semibold text-white">Principles of Management</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg bg-[#1e293b] px-3 py-2">
+                  <span class="text-slate-400">Framework</span>
+                  <span class="font-semibold text-white">F.W. Taylor Scientific Mgmt.</span>
+                </div>
+                <div class="flex items-center justify-between rounded-lg bg-[#1e293b] px-3 py-2">
+                  <span class="text-slate-400">Stages</span>
+                  <span class="font-semibold text-[#38bdf8]">6 Missions + 2 Checkpoints + Final</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How to Play Modal / Collapsible Panel -->
+      <div id="how-to-play-panel" class="hidden panel-card border-sky-400/40 p-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-[#38bdf8]">📖 How to Play Factory Quest</h2>
+            <p class="mt-1 text-sm text-slate-300">Master Scientific Management step-by-step to earn your certificate.</p>
+          </div>
+          <button type="button" id="close-how-btn" class="game-btn rounded-lg border border-slate-600 bg-[#101827] px-3 py-1.5 text-xs font-bold text-slate-200">
+            ✕ Close
+          </button>
+        </div>
+        <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-200">
+          <li>Choose <strong>Easy (45s)</strong>, <strong>Medium (30s)</strong>, or <strong>Expert (20s)</strong> timer difficulty and click <strong>Start Game</strong>.</li>
+          <li>Complete all <strong>6 sequential factory missions</strong> on the mission map before time runs out.</li>
+          <li>Earn base Coins &amp; XP for correct answers plus streak bonuses (up to +50 bonus coins) and read each principle explanation.</li>
+          <li>Pass <strong>Knowledge Checkpoints</strong> automatically unlocked after completing <strong>2</strong> and <strong>4</strong> missions (+50 Coins &amp; +50 XP each).</li>
+          <li>Unlock the <strong>4-part Final Factory Challenge</strong> once all 6 missions are complete to generate your <strong>Factory Performance Report</strong> and <strong>Certificate of Achievement</strong>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         2. MISSION MAP SCREEN
+         ========================================================= -->
+    <section id="screen-map" class="hidden space-y-6">
+      <div class="panel-card p-5 sm:p-7">
+        <div class="flex flex-col justify-between gap-4 border-b border-slate-700/70 pb-5 sm:flex-row sm:items-center">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#facc15]">Sequential Progression</div>
+            <h2 class="mt-1 text-2xl sm:text-3xl font-black text-white">🗺️ Factory Mission Map</h2>
+            <p class="mt-1 text-sm text-slate-300">
+              Current Difficulty: <strong id="map-difficulty-label" class="text-[#38bdf8]">Medium</strong> · Complete missions in order to unlock the next challenge.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="map-home-btn" class="game-btn border border-slate-600 bg-[#101827] px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-200">
+              🏠 Home
+            </button>
+            <button type="button" id="map-reset-btn" class="game-btn border border-rose-500/40 bg-rose-950/40 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-200">
+              🔄 Reset Progress
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Missions List -->
+        <div id="mission-map-list" class="mt-6 space-y-3"></div>
+
+        <!-- Checkpoints Status Strip -->
+        <div class="mt-6 grid gap-3 sm:grid-cols-2">
+          <div id="checkpoint-1-card" class="rounded-xl border border-slate-700 bg-[#101827] p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#facc15]">Checkpoint 1 · After Mission 2</span>
+              <span id="cp1-badge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-400">Pending</span>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-300">Tests your grasp of early scientific management principles for +50 Coins &amp; +50 XP.</p>
+          </div>
+
+          <div id="checkpoint-2-card" class="rounded-xl border border-slate-700 bg-[#101827] p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-[#facc15]">Checkpoint 2 · After Mission 4</span>
+              <span id="cp2-badge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-slate-400">Pending</span>
+            </div>
+            <p class="mt-1.5 text-xs text-slate-300">Reinforces cooperation, division of work, and standardization for +50 Coins &amp; +50 XP.</p>
+          </div>
+        </div>
+
+        <!-- Final Factory Challenge Button -->
+        <div class="mt-6 rounded-2xl border border-purple-400/35 bg-gradient-to-r from-purple-950/50 via-[#101827] to-sky-950/40 p-5">
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <div class="text-xs font-extrabold uppercase tracking-wider text-purple-300">Capstone Stage</div>
+              <h3 class="mt-1 text-lg sm:text-xl font-black text-white">🏆 Final Factory Challenge (4 Core Problems)</h3>
+              <p id="final-challenge-hint" class="mt-1 text-xs sm:text-sm text-slate-300">
+                Complete all 6 missions first to unlock the 4-part Factory Manager Challenge.
+              </p>
+            </div>
+            <button type="button" id="launch-final-btn" class="game-btn shrink-0 bg-purple-600 px-5 py-3.5 text-sm font-extrabold text-white shadow-lg">
+              🏆 Launch Final Challenge
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. TIMED MISSION SCREEN
+         ========================================================= -->
+    <section id="screen-mission" class="hidden space-y-6">
+      <div class="panel-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
+          <div>
+            <span id="mission-step-badge" class="rounded-full bg-sky-400/15 px-3 py-1 text-xs font-extrabold tracking-wider text-[#38bdf8] uppercase">
+              Mission 1 of 6
+            </span>
+            <h2 id="mission-title" class="mt-2 text-2xl sm:text-3xl font-black text-white"></h2>
+            <p id="mission-principle" class="mt-1 text-sm font-bold text-[#facc15]"></p>
+          </div>
+
+          <div id="mission-timer-box" class="flex items-center gap-2 rounded-2xl border border-[#facc15]/40 bg-[#101827] px-4 py-2.5">
+            <span class="text-xl">⏳</span>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Time Left</div>
+              <div id="mission-timer-text" class="text-xl font-black text-[#facc15]">30s</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 rounded-xl border border-slate-700/80 bg-[#101827] p-4 sm:p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Core Principle Lesson</div>
+          <p id="mission-lesson" class="mt-1 text-sm sm:text-base text-slate-200"></p>
+          <div class="mt-4 border-t border-slate-800 pt-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Factory Scenario Question</div>
+            <p id="mission-question" class="mt-1.5 text-base sm:text-lg font-bold text-white"></p>
+          </div>
+        </div>
+
+        <!-- Choices -->
+        <div id="mission-choices" class="mt-5 space-y-3"></div>
+
+        <!-- Feedback & Explanation Box -->
+        <div id="mission-feedback" class="hidden mt-5 rounded-2xl border p-4 sm:p-5"></div>
+
+        <!-- Footer Controls -->
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <button type="button" id="mission-back-map-btn" class="game-btn border border-slate-600 bg-[#101827] px-4 py-3 text-sm font-bold text-slate-200">
+            ← Back to Mission Map
+          </button>
+          <button type="button" id="mission-continue-btn" disabled class="game-btn bg-[#22c55e] px-6 py-3 text-sm font-extrabold text-slate-950">
+            Continue ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. KNOWLEDGE CHECKPOINT SCREEN
+         ========================================================= -->
+    <section id="screen-checkpoint" class="hidden space-y-6">
+      <div class="panel-card mx-auto max-w-3xl p-6 sm:p-8">
+        <div class="text-center">
+          <span class="inline-block rounded-full border border-[#facc15]/40 bg-amber-400/10 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-[#facc15]">
+            🧠 Knowledge Checkpoint
+          </span>
+          <h2 id="checkpoint-heading" class="mt-3 text-2xl sm:text-3xl font-black text-white"></h2>
+          <p class="mt-1 text-sm text-slate-300">Answer correctly to earn <strong class="text-[#facc15]">+50 Coins</strong> and <strong class="text-[#38bdf8]">+50 XP</strong>!</p>
+        </div>
+
+        <div class="mt-6 rounded-xl border border-slate-700 bg-[#101827] p-5">
+          <p id="checkpoint-question" class="text-base sm:text-lg font-bold text-white"></p>
+        </div>
+
+        <div id="checkpoint-choices" class="mt-5 space-y-3"></div>
+
+        <div id="checkpoint-feedback" class="hidden mt-5 rounded-xl border p-4 text-sm"></div>
+
+        <div class="mt-6 flex justify-end">
+          <button type="button" id="checkpoint-continue-btn" class="hidden game-btn bg-[#22c55e] px-6 py-3 text-sm font-extrabold text-slate-950">
+            Return to Mission Map ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. FINAL FACTORY CHALLENGE SCREEN (4 CORE PROBLEMS)
+         ========================================================= -->
+    <section id="screen-final" class="hidden space-y-6">
+      <div class="panel-card p-5 sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700/70 pb-4">
+          <div>
+            <span class="rounded-full bg-purple-500/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-purple-300">
+              🏆 Final Factory Challenge
+            </span>
+            <h2 id="final-step-title" class="mt-2 text-2xl sm:text-3xl font-black text-white"></h2>
+          </div>
+          <div class="rounded-xl border border-slate-700 bg-[#101827] px-4 py-2 text-right">
+            <div class="text-[11px] font-bold uppercase text-slate-400">Challenge Score</div>
+            <div id="final-live-score" class="text-lg font-black text-[#facc15]">0 / 100</div>
+          </div>
+        </div>
+
+        <div class="mt-5 rounded-xl border border-slate-700 bg-[#101827] p-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-rose-400">Factory Issue Under Diagnosis</div>
+          <h3 id="final-problem-name" class="mt-1 text-xl sm:text-2xl font-black text-[#facc15]"></h3>
+          <p id="final-problem-prompt" class="mt-2 text-sm text-slate-300">
+            Select the best Scientific Management action to resolve this factory issue (+25 Challenge Points, +100 Coins, +100 XP).
+          </p>
+        </div>
+
+        <div id="final-choices" class="mt-5 space-y-3"></div>
+
+        <div id="final-feedback" class="hidden mt-5 rounded-xl border p-4 text-sm"></div>
+
+        <div class="mt-6 flex justify-end">
+          <button type="button" id="final-next-btn" class="hidden game-btn bg-[#22c55e] px-6 py-3 text-sm font-extrabold text-slate-950">
+            Next Factory Problem ➜
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. FACTORY PERFORMANCE REPORT & CERTIFICATE SCREEN
+         ========================================================= -->
+    <section id="screen-report" class="hidden space-y-6">
+      <div class="panel-card p-5 sm:p-8 no-print">
+        <div class="flex flex-col justify-between gap-4 border-b border-slate-700/70 pb-5 sm:flex-row sm:items-center">
+          <div>
+            <span class="rounded-full bg-amber-400/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#facc15]">
+              🏭 Plant Operations Evaluation
+            </span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-black text-white">Factory Performance Report</h2>
+            <p class="mt-1 text-sm text-slate-300">
+              Manager: <strong class="text-white">Kritika</strong> · Roll No: <strong class="text-[#38bdf8]">BMSVLM26024</strong>
+            </p>
+          </div>
+          <div id="report-rating-badge" class="rounded-2xl border px-4 py-3 text-center font-black text-sm sm:text-base"></div>
+        </div>
+
+        <!-- Animated Conveyor Belt Canvas -->
+        <div class="mt-6">
+          <div class="mb-2 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span>Live Production Line Conveyor Simulation</span>
+            <span id="belt-speed-label" class="text-[#22c55e]">Active Flow</span>
+          </div>
+          <canvas id="belt-canvas"></canvas>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div id="report-metrics-grid" class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
+          <button type="button" id="report-to-map-btn" class="game-btn border border-slate-600 bg-[#101827] px-5 py-3 text-sm font-bold text-slate-200">
+            🗺️ Mission Map
+          </button>
+          <button type="button" id="report-to-cert-btn" class="game-btn bg-[#facc15] px-6 py-3 text-sm font-extrabold text-slate-950">
+            🎓 View Certificate of Achievement
+          </button>
+        </div>
+      </div>
+
+      <!-- Certificate of Achievement -->
+      <div id="print-certificate-area" class="mx-auto max-w-3xl rounded-3xl border-4 border-[#facc15] bg-gradient-to-br from-[#fef9c3] via-[#fef3c7] to-[#fde68a] p-6 sm:p-10 text-slate-900 shadow-2xl">
+        <div class="text-center">
+          <div class="text-5xl sm:text-6xl">🏆</div>
+          <div class="mt-3 text-xs sm:text-sm font-black uppercase tracking-[0.22em] text-amber-900">
+            Certificate of Achievement
+          </div>
+          <div class="mx-auto mt-2 h-1 w-28 rounded-full bg-amber-600/40"></div>
+
+          <p class="mt-5 text-sm font-medium text-amber-950">
+            This certificate is proudly presented to
+          </p>
+
+          <h3 class="mt-2 text-3xl sm:text-5xl font-black tracking-tight text-amber-900">
+            KRITIKA
+          </h3>
+
+          <div class="mt-1 text-sm sm:text-base font-extrabold text-amber-800">
+            Roll Number: BMSVLM26024
+          </div>
+
+          <p class="mx-auto mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-amber-950">
+            For successfully completing <strong>Factory Quest: The Scientific Management Adventure</strong> and demonstrating applied mastery of <strong>F.W. Taylor’s Scientific Management</strong> principles in <strong>Principles of Management</strong>.
+          </p>
+
+          <div id="cert-score-summary" class="mx-auto mt-6 grid max-w-lg grid-cols-3 gap-2.5 rounded-2xl border border-amber-700/25 bg-white/65 p-3.5 text-center"></div>
+
+          <div class="mt-6 flex flex-col items-center justify-between gap-4 border-t border-amber-800/20 pt-5 text-xs font-bold text-amber-900 sm:flex-row">
+            <div>Principles of Management · F.W. Taylor</div>
+            <div class="text-sm font-black tracking-wider text-amber-950">FACTORY QUEST 🏅</div>
+            <div id="cert-date-text">Completed</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-3 sm:flex-row sm:justify-center no-print">
+        <button type="button" id="print-cert-btn" class="game-btn bg-[#38bdf8] px-6 py-3.5 text-sm font-extrabold text-slate-950">
+          🖨️ Print / Save Certificate
+        </button>
+        <button type="button" id="play-again-btn" class="game-btn bg-[#22c55e] px-6 py-3.5 text-sm font-extrabold text-slate-950">
+          🔁 Play Again
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Factory Quest — Scientific Management Adventure
+     * Student: Kritika | Roll Number: BMSVLM26024
+     * Single-file self-contained interactive web application.
+     */
+    (function () {
+      "use strict";
+
+      const STUDENT_INFO = {
+        name: "Kritika",
+        rollNumber: "BMSVLM26024",
+        course: "Principles of Management",
+        author: "F.W. Taylor"
+      };
+
+      const DIFFICULTY_CONFIG = {
+        Easy: { seconds: 45, baseReward: 100, label: "Easy (45s)" },
+        Medium: { seconds: 30, baseReward: 150, label: "Medium (30s)" },
+        Expert: { seconds: 20, baseReward: 200, label: "Expert (20s)" }
+      };
+
+      const MISSIONS = [
+        {
+          id: 1,
+          icon: "⏱️",
+          name: "Time and Motion Study",
+          principle: "Science, not rule of thumb",
+          lesson: "Replace guesswork and rule-of-thumb habits with scientific observation, timing, and motion analysis to find the most efficient method.",
+          question: "Packaging line operators use unmeasured, uneven habits and fall behind daily output. What is the scientific first step?",
+          choices: [
+            "Force workers to pack faster with longer overtime without studying the task",
+            "Observe motions, time steps, and remove unnecessary movements to establish a standard method",
+            "Let each worker invent a personal shortcut with no time measurement"
+          ],
+          answer: 1,
+          explanation: "Time and motion study scientifically measures work and eliminates wasted movements so tasks are performed smoothly and efficiently."
+        },
+        {
+          id: 2,
+          icon: "🎓",
+          name: "Scientific Selection and Training",
+          principle: "Scientific selection and training",
+          lesson: "Match each worker's aptitudes and skills to the right role, then provide structured training rather than leaving them to trial and error.",
+          question: "A filling machine has new controls and operators face frequent jams and defects. How should you respond?",
+          choices: [
+            "Leave operators to figure out the controls on their own during live runs",
+            "Blame operators publicly for slow adaptation without checking skill fit",
+            "Assess operator capabilities, assign suitable roles, and deliver structured hands-on training"
+          ],
+          answer: 2,
+          explanation: "Scientific selection places the right person on the right job, and systematic training builds skill, safety, and accuracy."
+        },
+        {
+          id: 3,
+          icon: "🤝",
+          name: "Cooperation",
+          principle: "Cooperation, not individualism",
+          lesson: "Replace friction and individualism between management and workers with mutual trust, shared goals, and collaborative problem-solving.",
+          question: "Production supervisors and shop-floor workers are arguing over daily quotas and communication has stalled. What should you do?",
+          choices: [
+            "Hold a joint review with workers and supervisors to align on realistic targets and solve bottlenecks together",
+            "Take one side and penalize the other group to assert dominance",
+            "Isolate departments so disagreements do not surface in meetings"
+          ],
+          answer: 0,
+          explanation: "Cooperation, not individualism, unites management and labor around common productivity and quality objectives."
+        },
+        {
+          id: 4,
+          icon: "🧭",
+          name: "Division of Responsibility",
+          principle: "Equal division of work and responsibility",
+          lesson: "Divide work clearly: management plans methods, schedules, tools, and standards, while workers execute tasks and report operational issues.",
+          question: "Shop-floor workers are improvising machine schedules while managers only step in after breakdowns occur. How should responsibility be divided?",
+          choices: [
+            "Hand over all scheduling and planning completely to machine operators",
+            "Keep planning, work design, and resource allocation with management while workers execute standard tasks",
+            "Require worker sign-off before management can set any plant schedule"
+          ],
+          answer: 1,
+          explanation: "Equal division of work and responsibility ensures managers plan scientifically while workers focus on skillful execution."
+        },
+        {
+          id: 5,
+          icon: "📐",
+          name: "Standardization",
+          principle: "Standardization and method study",
+          lesson: "Establish standard tools, equipment calibration, operating procedures, and working conditions so output quality remains uniform.",
+          question: "Different shifts adjust sealing temperatures differently, causing uneven pack quality across batches. Which action is best?",
+          choices: [
+            "Test and lock in standard operating settings, document them, and train all shifts to follow them",
+            "Let each shift pick whatever temperature feels comfortable at the start of the shift",
+            "Skip quality checks until the end of the week to save time"
+          ],
+          answer: 0,
+          explanation: "Standardization and method study eliminate arbitrary variation and ensure consistent quality across every shift and batch."
+        },
+        {
+          id: 6,
+          icon: "🏅",
+          name: "Incentives and Performance",
+          principle: "Differential piece-rate system",
+          lesson: "Link fair performance standards with clear, transparent incentives that reward high, quality-verified output without encouraging carelessness.",
+          question: "Productivity is rising and management wants to reward strong performers without sacrificing product quality. What approach works best?",
+          choices: [
+            "Pay a fair performance incentive tied to clear output standards and quality/safety checks",
+            "Reward raw unit count alone even if defective items are produced",
+            "Change target rules unpredictably every morning so workers stay guessing"
+          ],
+          answer: 0,
+          explanation: "A fair performance and differential incentive system motivates high output when paired with clear standards and quality safeguards."
+        }
+      ];
+
+      const CHECKPOINT_QUESTIONS = [
+        {
+          prompt: "Which F.W. Taylor principle emphasizes replacing guesswork and personal habits with systematic observation and measurement?",
+          options: [
+            "Science, not rule of thumb",
+            "Arbitrary rule of thumb",
+            "Unplanned trial and error"
+          ],
+          correct: 0,
+          rationale: "F.W. Taylor advocated 'Science, not rule of thumb' so work methods are tested and measured objectively."
+        },
+        {
+          prompt: "Why is standardization essential on a modern manufacturing floor?",
+          options: [
+            "It increases random defects across shifts",
+            "It ensures uniform tools, methods, and consistent product quality",
+            "It eliminates worker training completely"
+          ],
+          correct: 1,
+          rationale: "Standardization creates uniform equipment settings and procedures, resulting in dependable quality."
+        },
+        {
+          prompt: "How does 'Cooperation, not individualism' improve factory performance?",
+          options: [
+            "By turning managers and workers into rivals",
+            "By fostering shared goals, open communication, and joint problem-solving",
+            "By hiding production problems until year-end"
+          ],
+          correct: 1,
+          rationale: "Cooperation aligns management and employees toward shared efficiency and quality goals."
+        }
+      ];
+
+      const FINAL_CHALLENGE_PROBLEMS = [
+        {
+          name: "Material wastage",
+          options: [
+            "Ignore scrap bins and keep running the line unchanged",
+            "Analyze root causes of scrap and refine cutting/handling methods",
+            "Shut down the entire plant indefinitely"
+          ],
+          correct: 1,
+          explain: "Investigating scrap causes and refining work methods reduces material waste scientifically."
+        },
+        {
+          name: "Machine downtime",
+          options: [
+            "Schedule preventive maintenance and monitor key machine indicators",
+            "Ignore warning lights and push machines past safe limits",
+            "Remove maintenance logs to save paperwork"
+          ],
+          correct: 0,
+          explain: "Planned preventive maintenance minimizes unexpected breakdowns and keeps machines available."
+        },
+        {
+          name: "Low worker efficiency",
+          options: [
+            "Avoid communicating expectations with the team",
+            "Provide targeted scientific training and clear standard instructions",
+            "Dismiss the entire workforce without diagnosing skill gaps"
+          ],
+          correct: 1,
+          explain: "Targeted training and clear standard instructions elevate worker speed, confidence, and accuracy."
+        },
+        {
+          name: "Inconsistent quality",
+          options: [
+            "Enforce Standard Operating Procedures (SOPs) and inline quality checks",
+            "Allow random settings on every batch without records",
+            "Disable quality inspection completely"
+          ],
+          correct: 0,
+          explain: "Standard operating procedures and timely checks keep product quality consistent."
+        }
+      ];
+
+      // Application State
+      const state = {
+        screen: "home",
+        difficulty: "Medium",
+        coins: 0,
+        xp: 0,
+        streak: 0,
+        bestStreak: 0,
+        completedMissions: [], // array of mission indices (0..5)
+        checkpointsDone: { cp1: false, cp2: false },
+        pendingCheckpointKey: null,
+        currentMissionIdx: 0,
+        missionAnswered: false,
+        timeLeft: 30,
+        timerId: null,
+        soundEnabled: true,
+        voiceEnabled: true,
+        finalIndex: 0,
+        finalScore: 0,
+        finalAnswered: false,
+        lastReportScore: 0
+      };
+
+      // DOM Cache
+      const dom = {
+        headerBadge: document.getElementById("header-screen-badge"),
+        soundBtn: document.getElementById("sound-toggle-btn"),
+        voiceBtn: document.getElementById("voice-toggle-btn"),
+        brandHomeBtn: document.getElementById("brand-home-btn"),
+        statCoins: document.getElementById("stat-coins"),
+        statXp: document.getElementById("stat-xp"),
+        statStreak: document.getElementById("stat-streak"),
+        statBestStreak: document.getElementById("stat-best-streak"),
+        statMissions: document.getElementById("stat-missions"),
+        statusBanner: document.getElementById("status-banner"),
+        screens: {
+          home: document.getElementById("screen-home"),
+          map: document.getElementById("screen-map"),
+          mission: document.getElementById("screen-mission"),
+          checkpoint: document.getElementById("screen-checkpoint"),
+          final: document.getElementById("screen-final"),
+          report: document.getElementById("screen-report")
+        },
+        diffPills: Array.from(document.querySelectorAll(".diff-pill")),
+        startGameBtn: document.getElementById("start-game-btn"),
+        openHowBtn: document.getElementById("open-how-btn"),
+        closeHowBtn: document.getElementById("close-how-btn"),
+        howPanel: document.getElementById("how-to-play-panel"),
+        mapDifficultyLabel: document.getElementById("map-difficulty-label"),
+        mapHomeBtn: document.getElementById("map-home-btn"),
+        mapResetBtn: document.getElementById("map-reset-btn"),
+        missionMapList: document.getElementById("mission-map-list"),
+        cp1Badge: document.getElementById("cp1-badge"),
+        cp2Badge: document.getElementById("cp2-badge"),
+        finalChallengeHint: document.getElementById("final-challenge-hint"),
+        launchFinalBtn: document.getElementById("launch-final-btn"),
+        missionStepBadge: document.getElementById("mission-step-badge"),
+        missionTitle: document.getElementById("mission-title"),
+        missionPrinciple: document.getElementById("mission-principle"),
+        missionTimerBox: document.getElementById("mission-timer-box"),
+        missionTimerText: document.getElementById("mission-timer-text"),
+        missionLesson: document.getElementById("mission-lesson"),
+        missionQuestion: document.getElementById("mission-question"),
+        missionChoices: document.getElementById("mission-choices"),
+        missionFeedback: document.getElementById("mission-feedback"),
+        missionBackMapBtn: document.getElementById("mission-back-map-btn"),
+        missionContinueBtn: document.getElementById("mission-continue-btn"),
+        checkpointHeading: document.getElementById("checkpoint-heading"),
+        checkpointQuestion: document.getElementById("checkpoint-question"),
+        checkpointChoices: document.getElementById("checkpoint-choices"),
+        checkpointFeedback: document.getElementById("checkpoint-feedback"),
+        checkpointContinueBtn: document.getElementById("checkpoint-continue-btn"),
+        finalStepTitle: document.getElementById("final-step-title"),
+        finalLiveScore: document.getElementById("final-live-score"),
+        finalProblemName: document.getElementById("final-problem-name"),
+        finalProblemPrompt: document.getElementById("final-problem-prompt"),
+        finalChoices: document.getElementById("final-choices"),
+        finalFeedback: document.getElementById("final-feedback"),
+        finalNextBtn: document.getElementById("final-next-btn"),
+        reportRatingBadge: document.getElementById("report-rating-badge"),
+        beltCanvas: document.getElementById("belt-canvas"),
+        beltSpeedLabel: document.getElementById("belt-speed-label"),
+        reportMetricsGrid: document.getElementById("report-metrics-grid"),
+        reportToMapBtn: document.getElementById("report-to-map-btn"),
+        reportToCertBtn: document.getElementById("report-to-cert-btn"),
+        certScoreSummary: document.getElementById("cert-score-summary"),
+        certDateText: document.getElementById("cert-date-text"),
+        printCertBtn: document.getElementById("print-cert-btn"),
+        playAgainBtn: document.getElementById("play-again-btn")
+      };
+
+      // Web Audio API Sound Effects (no external audio files)
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!state.soundEnabled) return null;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return null;
+          if (!audioCtx) {
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type, delaySec, gainVal) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + (delaySec || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal || 0.06, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (_err) {
+          // Ignore audio playback restrictions
+        }
+      }
+
+      function sfxClick() {
+        playTone(620, 0.06, "triangle", 0, 0.035);
+      }
+
+      function sfxCorrect() {
+        playTone(523.25, 0.12, "triangle", 0, 0.06);
+        playTone(659.25, 0.12, "triangle", 0.09, 0.06);
+        playTone(783.99, 0.18, "triangle", 0.18, 0.07);
+      }
+
+      function sfxWrong() {
+        playTone(260, 0.16, "sawtooth", 0, 0.045);
+        playTone(195, 0.22, "sawtooth", 0.13, 0.045);
+      }
+
+      function sfxVictory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => playTone(n, 0.18, "triangle", idx * 0.11, 0.065));
+      }
+
+      // Optional Speech Synthesis
+      function speakText(text) {
+        if (!state.voiceEnabled || !state.soundEnabled) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.rate = 1.03;
+          utterance.pitch = 1.1;
+          window.speechSynthesis.speak(utterance);
+        } catch (_err) {
+          // Ignore speech errors
+        }
+      }
+
+      // Banner helper (never uses alert/confirm)
+      let bannerTimeout = null;
+      function showBanner(message, tone) {
+        if (bannerTimeout) {
+          clearTimeout(bannerTimeout);
+          bannerTimeout = null;
+        }
+        const styles = {
+          info: "border-sky-400/40 bg-sky-950/60 text-sky-200",
+          success: "border-emerald-400/40 bg-emerald-950/60 text-emerald-200",
+          warn: "border-amber-400/40 bg-amber-950/60 text-amber-200",
+          error: "border-rose-400/40 bg-rose-950/60 text-rose-200"
+        };
+        dom.statusBanner.className = `mb-5 rounded-xl border px-4 py-3 text-sm font-semibold no-print ${styles[tone] || styles.info}`;
+        dom.statusBanner.textContent = message;
+        dom.statusBanner.classList.remove("hidden");
+        bannerTimeout = setTimeout(() => {
+          dom.statusBanner.classList.add("hidden");
+        }, 4200);
+      }
+
+      // Timer management
+      function stopMissionTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      // Update Live Stats Bar & Sound/Voice Toggles
+      function syncStatsUI() {
+        dom.statCoins.textContent = String(state.coins);
+        dom.statXp.textContent = String(state.xp);
+        dom.statStreak.textContent = String(state.streak);
+        dom.statBestStreak.textContent = String(state.bestStreak);
+        dom.statMissions.textContent = `${state.completedMissions.length}/6`;
+
+        dom.soundBtn.textContent = state.soundEnabled ? "🔊 Sound: ON" : "🔇 Sound: OFF";
+        dom.voiceBtn.textContent = state.voiceEnabled ? "🗣️ Voice: ON" : "🤐 Voice: OFF";
+        dom.voiceBtn.disabled = !state.soundEnabled;
+      }
+
+      // Screen Router
+      function showScreen(screenName) {
+        if (screenName !== "mission") {
+          stopMissionTimer();
+        }
+        state.screen = screenName;
+        Object.keys(dom.screens).forEach((key) => {
+          dom.screens[key].classList.toggle("hidden", key !== screenName);
+        });
+
+        const badges = {
+          home: "HOME",
+          map: "MISSION MAP",
+          mission: `MISSION ${state.currentMissionIdx + 1}/6`,
+          checkpoint: "KNOWLEDGE CHECKPOINT",
+          final: "FINAL CHALLENGE",
+          report: "REPORT & CERTIFICATE"
+        };
+        dom.headerBadge.textContent = badges[screenName] || "FACTORY QUEST";
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Difficulty Selection
+      function setDifficulty(diff) {
+        if (!DIFFICULTY_CONFIG[diff]) return;
+        state.difficulty = diff;
+        dom.diffPills.forEach((pill) => {
+          pill.classList.toggle("active", pill.dataset.diff === diff);
+        });
+        dom.mapDifficultyLabel.textContent = DIFFICULTY_CONFIG[diff].label;
+      }
+
+      // Reset Game Progress
+      function resetGameState() {
+        stopMissionTimer();
+        state.coins = 0;
+        state.xp = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.completedMissions = [];
+        state.checkpointsDone = { cp1: false, cp2: false };
+        state.pendingCheckpointKey = null;
+        state.currentMissionIdx = 0;
+        state.missionAnswered = false;
+        state.finalIndex = 0;
+        state.finalScore = 0;
+        state.finalAnswered = false;
+        state.lastReportScore = 0;
+        syncStatsUI();
+      }
+
+      // Mission Map Renderer
+      function renderMissionMap() {
+        dom.mapDifficultyLabel.textContent = DIFFICULTY_CONFIG[state.difficulty].label;
+        dom.missionMapList.innerHTML = "";
+
+        const highestUnlockedIndex = Math.min(state.completedMissions.length, MISSIONS.length - 1);
+
+        MISSIONS.forEach((m, idx) => {
+          const isCompleted = state.completedMissions.includes(idx);
+          const isUnlocked = idx <= highestUnlockedIndex;
+
+          let statusText = "🔒 LOCKED";
+          let statusStyle = "bg-slate-800 text-slate-400 border-slate-700";
+          if (isCompleted) {
+            statusText = "✅ COMPLETED";
+            statusStyle = "bg-emerald-500/20 text-[#22c55e] border-emerald-500/40";
+          } else if (isUnlocked) {
+            statusText = "▶ READY";
+            statusStyle = "bg-sky-400/20 text-[#38bdf8] border-sky-400/40";
+          }
+
+          const row = document.createElement("div");
+          row.className = `flex flex-col justify-between gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center ${
+            isCompleted
+              ? "border-emerald-500/35 bg-[#101827]"
+              : isUnlocked
+              ? "border-sky-400/35 bg-[#101827]"
+              : "border-slate-800 bg-[#101827]/60 opacity-75"
+          }`;
+
+          const left = document.createElement("div");
+          left.className = "flex items-start gap-3.5";
+          left.innerHTML = `
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1e293b] text-2xl border border-slate-700">${m.icon}</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Mission ${m.id}</span>
+                <span class="text-base sm:text-lg font-extrabold text-white">${m.name}</span>
+              </div>
+              <div class="mt-0.5 text-xs sm:text-sm font-bold text-[#facc15]">Principle: ${m.principle}</div>
+            </div>
+          `;
+
+          const right = document.createElement("div");
+          right.className = "flex items-center justify-between gap-3 sm:justify-end";
+
+          const badge = document.createElement("span");
+          badge.className = `rounded-full border px-3 py-1 text-xs font-extrabold ${statusStyle}`;
+          badge.textContent = statusText;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = !isUnlocked;
+          btn.className = `game-btn px-4 py-2 text-xs sm:text-sm font-extrabold ${
+            isCompleted
+              ? "border border-emerald-500/40 bg-emerald-950/60 text-emerald-200"
+              : isUnlocked
+              ? "bg-[#38bdf8] text-slate-950"
+              : "bg-slate-800 text-slate-500"
+          }`;
+          btn.textContent = isCompleted ? "Replay Mission" : isUnlocked ? "Start Mission ➜" : "Locked";
+          btn.addEventListener("click", () => {
+            sfxClick();
+            openMission(idx);
+          });
+
+          right.appendChild(badge);
+          right.appendChild(btn);
+          row.appendChild(left);
+          row.appendChild(right);
+          dom.missionMapList.appendChild(row);
+        });
+
+        // Checkpoint badges
+        dom.cp1Badge.textContent = state.checkpointsDone.cp1 ? "✅ Completed" : state.completedMissions.length >= 2 ? "Ready" : "After Mission 2";
+        dom.cp1Badge.className = state.checkpointsDone.cp1
+          ? "rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-[#22c55e]"
+          : "rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-amber-300";
+
+        dom.cp2Badge.textContent = state.checkpointsDone.cp2 ? "✅ Completed" : state.completedMissions.length >= 4 ? "Ready" : "After Mission 4";
+        dom.cp2Badge.className = state.checkpointsDone.cp2
+          ? "rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-[#22c55e]"
+          : "rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-amber-300";
+
+        const allSixDone = state.completedMissions.length === MISSIONS.length;
+        dom.launchFinalBtn.disabled = !allSixDone;
+        dom.finalChallengeHint.textContent = allSixDone
+          ? "All 6 missions complete! Enter the 4-part Final Factory Challenge to earn your rating and certificate."
+          : `Complete all 6 missions first (${state.completedMissions.length}/6 completed) to unlock the Final Factory Challenge.`;
+      }
+
+      // Timed Mission Screen
+      function openMission(index) {
+        stopMissionTimer();
+        state.currentMissionIdx = index;
+        state.missionAnswered = false;
+        state.timeLeft = DIFFICULTY_CONFIG[state.difficulty].seconds;
+
+        const mission = MISSIONS[index];
+        dom.missionStepBadge.textContent = `Mission ${mission.id} of 6 · ${DIFFICULTY_CONFIG[state.difficulty].label}`;
+        dom.missionTitle.textContent = `${mission.icon} ${mission.name}`;
+        dom.missionPrinciple.textContent = `Scientific Management Principle: ${mission.principle}`;
+        dom.missionLesson.textContent = mission.lesson;
+        dom.missionQuestion.textContent = mission.question;
+        dom.missionFeedback.classList.add("hidden");
+        dom.missionContinueBtn.disabled = true;
+
+        updateTimerDisplay();
+        dom.missionChoices.innerHTML = "";
+
+        const letters = ["A", "B", "C"];
+        mission.choices.forEach((choiceText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "game-btn flex w-full items-start gap-3 rounded-xl border border-slate-600 bg-[#101827] p-4 text-left text-sm sm:text-base font-semibold text-white hover:border-[#38bdf8]";
+          btn.innerHTML = `
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#1e293b] text-xs font-black text-[#38bdf8] border border-slate-600">${letters[idx]}</span>
+            <span class="leading-snug">${choiceText}</span>
+          `;
+          btn.addEventListener("click", () => handleMissionChoice(idx));
+          dom.missionChoices.appendChild(btn);
+        });
+
+        showScreen("mission");
+        speakText(`Mission ${mission.id}: ${mission.name}. ${mission.question}`);
+
+        state.timerId = setInterval(() => {
+          state.timeLeft -= 1;
+          updateTimerDisplay();
+          if (state.timeLeft <= 0) {
+            stopMissionTimer();
+            handleMissionTimeout();
+          }
+        }, 1000);
+      }
+
+      function updateTimerDisplay() {
+        const safeTime = Math.max(0, state.timeLeft);
+        dom.missionTimerText.textContent = `${safeTime}s`;
+        if (safeTime <= 7) {
+          dom.missionTimerBox.className = "flex items-center gap-2 rounded-2xl border border-rose-500/60 bg-rose-950/50 px-4 py-2.5";
+          dom.missionTimerText.className = "text-xl font-black text-[#ef4444]";
+        } else {
+          dom.missionTimerBox.className = "flex items-center gap-2 rounded-2xl border border-[#facc15]/40 bg-[#101827] px-4 py-2.5";
+          dom.missionTimerText.className = "text-xl font-black text-[#facc15]";
+        }
+      }
+
+      function lockMissionChoiceButtons(chosenIndex, correctIndex) {
+        const buttons = Array.from(dom.missionChoices.querySelectorAll("button"));
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove("hover:border-[#38bdf8]");
+          if (idx === correctIndex) {
+            btn.className = "flex w-full items-start gap-3 rounded-xl border-2 border-[#22c55e] bg-emerald-950/60 p-4 text-left text-sm sm:text-base font-bold text-emerald-100";
+          } else if (idx === chosenIndex && chosenIndex !== correctIndex) {
+            btn.className = "flex w-full items-start gap-3 rounded-xl border-2 border-[#ef4444] bg-rose-950/60 p-4 text-left text-sm sm:text-base font-semibold text-rose-100";
+          }
+        });
+      }
+
+      function handleMissionChoice(chosenIndex) {
+        if (state.missionAnswered) return;
+        state.missionAnswered = true;
+        stopMissionTimer();
+
+        const mission = MISSIONS[state.currentMissionIdx];
+        const isCorrect = chosenIndex === mission.answer;
+        lockMissionChoiceButtons(chosenIndex, mission.answer);
+
+        if (isCorrect) {
+          state.streak += 1;
+          state.bestStreak = Math.max(state.bestStreak, state.streak);
+          const baseReward = DIFFICULTY_CONFIG[state.difficulty].baseReward;
+          const streakBonus = state.streak > 1 ? Math.min(state.streak * 10, 50) : 0;
+          const totalEarned = baseReward + streakBonus;
+
+          state.coins += totalEarned;
+          state.xp += totalEarned;
+          syncStatsUI();
+          sfxCorrect();
+
+          dom.missionFeedback.className = "mt-5 rounded-2xl border border-[#22c55e]/50 bg-emerald-950/50 p-4 sm:p-5 text-emerald-100";
+          dom.missionFeedback.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-[#22c55e]">🎉 Scientific Decision Confirmed!</div>
+              <div class="rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-black text-[#facc15]">
+                +${totalEarned} Coins · +${totalEarned} XP${streakBonus > 0 ? ` (includes +${streakBonus} streak bonus)` : ""}
+              </div>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-slate-200">${mission.explanation}</p>
+          `;
+          speakText(`Well done ${STUDENT_INFO.name}! ${mission.explanation}`);
+        } else {
+          state.streak = 0;
+          const participationCoins = 20;
+          state.coins += participationCoins;
+          state.xp += participationCoins;
+          syncStatsUI();
+          sfxWrong();
+
+          dom.missionFeedback.className = "mt-5 rounded-2xl border border-[#ef4444]/50 bg-rose-950/50 p-4 sm:p-5 text-rose-100";
+          dom.missionFeedback.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-base font-extrabold text-[#ef4444]">💡 Not the Best Scientific Approach</div>
+              <div class="rounded-full bg-amber-500/20 px-3 py-1 text-xs font-black text-[#facc15]">
+                +${participationCoins} Coins · +${participationCoins} XP for effort
+              </div>
+            </div>
+            <p class="mt-2 text-sm font-semibold text-white">Recommended Choice: ${mission.choices[mission.answer]}</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-slate-200">${mission.explanation}</p>
+          `;
+          speakText(`Good try ${STUDENT_INFO.name}. ${mission.explanation}`);
+        }
+
+        dom.missionFeedback.classList.remove("hidden");
+        dom.missionContinueBtn.disabled = false;
+      }
+
+      function handleMissionTimeout() {
+        if (state.missionAnswered) return;
+        state.missionAnswered = true;
+        state.streak = 0;
+        syncStatsUI();
+        sfxWrong();
+
+        const mission = MISSIONS[state.currentMissionIdx];
+        lockMissionChoiceButtons(-1, mission.answer);
+
+        dom.missionFeedback.className = "mt-5 rounded-2xl border border-[#ef4444]/50 bg-rose-950/50 p-4 sm:p-5 text-rose-100";
+        dom.missionFeedback.innerHTML = `
+          <div class="text-base font-extrabold text-[#ef4444]">⏰ Time Expired!</div>
+          <p class="mt-2 text-sm font-semibold text-white">Recommended Choice: ${mission.choices[mission.answer]}</p>
+          <p class="mt-1.5 text-sm leading-relaxed text-slate-200">${mission.explanation}</p>
+        `;
+        dom.missionFeedback.classList.remove("hidden");
+        dom.missionContinueBtn.disabled = false;
+        speakText(`Time is up. ${mission.explanation}`);
+      }
+
+      function completeCurrentMissionFlow() {
+        const idx = state.currentMissionIdx;
+        if (!state.completedMissions.includes(idx)) {
+          state.completedMissions.push(idx);
+        }
+        syncStatsUI();
+
+        const completedCount = state.completedMissions.length;
+        if (completedCount === 2 && !state.checkpointsDone.cp1) {
+          openCheckpoint("cp1", "Checkpoint 1 (After 2 Missions)");
+          return;
+        }
+        if (completedCount === 4 && !state.checkpointsDone.cp2) {
+          openCheckpoint("cp2", "Checkpoint 2 (After 4 Missions)");
+          return;
+        }
+
+        renderMissionMap();
+        showScreen("map");
+      }
+
+      // Knowledge Checkpoint Screen
+      function openCheckpoint(cpKey, labelText) {
+        state.pendingCheckpointKey = cpKey;
+        const qIndex = cpKey === "cp1" ? 0 : 1;
+        const item = CHECKPOINT_QUESTIONS[qIndex] || CHECKPOINT_QUESTIONS[0];
+
+        dom.checkpointHeading.textContent = labelText;
+        dom.checkpointQuestion.textContent = item.prompt;
+        dom.checkpointFeedback.classList.add("hidden");
+        dom.checkpointContinueBtn.classList.add("hidden");
+        dom.checkpointChoices.innerHTML = "";
+
+        item.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "game-btn w-full rounded-xl border border-slate-600 bg-[#101827] p-4 text-left text-sm sm:text-base font-semibold text-white hover:border-[#facc15]";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            const buttons = Array.from(dom.checkpointChoices.querySelectorAll("button"));
+            buttons.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === item.correct) {
+                b.className = "w-full rounded-xl border-2 border-[#22c55e] bg-emerald-950/60 p-4 text-left text-sm sm:text-base font-bold text-emerald-100";
+              } else if (bIdx === idx) {
+                b.className = "w-full rounded-xl border-2 border-[#ef4444] bg-rose-950/60 p-4 text-left text-sm sm:text-base font-semibold text-rose-100";
+              }
+            });
+
+            if (idx === item.correct) {
+              state.coins += 50;
+              state.xp += 50;
+              state.streak += 1;
+              state.bestStreak = Math.max(state.bestStreak, state.streak);
+              syncStatsUI();
+              sfxCorrect();
+              dom.checkpointFeedback.className = "mt-5 rounded-xl border border-[#22c55e]/50 bg-emerald-950/50 p-4 text-sm text-emerald-100";
+              dom.checkpointFeedback.innerHTML = `<strong class="text-[#22c55e]">✅ Checkpoint Passed! (+50 Coins, +50 XP)</strong><p class="mt-1">${item.rationale}</p>`;
+            } else {
+              state.streak = 0;
+              syncStatsUI();
+              sfxWrong();
+              dom.checkpointFeedback.className = "mt-5 rounded-xl border border-amber-400/50 bg-amber-950/40 p-4 text-sm text-amber-100";
+              dom.checkpointFeedback.innerHTML = `<strong class="text-[#facc15]">📘 Concept Review</strong><p class="mt-1">${item.rationale}</p>`;
+            }
+
+            if (state.pendingCheckpointKey) {
+              state.checkpointsDone[state.pendingCheckpointKey] = true;
+              state.pendingCheckpointKey = null;
+            }
+            dom.checkpointFeedback.classList.remove("hidden");
+            dom.checkpointContinueBtn.classList.remove("hidden");
+          });
+          dom.checkpointChoices.appendChild(btn);
+        });
+
+        showScreen("checkpoint");
+      }
+
+      // 4-Part Final Factory Challenge
+      function startFinalChallenge() {
+        if (state.completedMissions.length < MISSIONS.length) {
+          showBanner("Complete all 6 missions before launching the Final Factory Challenge.", "warn");
+          return;
+        }
+        state.finalIndex = 0;
+        state.finalScore = 0;
+        renderFinalChallengeStep();
+        showScreen("final");
+      }
+
+      function renderFinalChallengeStep() {
+        if (state.finalIndex >= FINAL_CHALLENGE_PROBLEMS.length) {
+          state.lastReportScore = state.finalScore;
+          renderPerformanceReport();
+          showScreen("report");
+          return;
+        }
+
+        state.finalAnswered = false;
+        const prob = FINAL_CHALLENGE_PROBLEMS[state.finalIndex];
+        dom.finalStepTitle.textContent = `Factory Problem ${state.finalIndex + 1} of 4`;
+        dom.finalLiveScore.textContent = `${state.finalScore} / 100`;
+        dom.finalProblemName.textContent = `⚠️ ${prob.name}`;
+        dom.finalFeedback.classList.add("hidden");
+        dom.finalNextBtn.classList.add("hidden");
+        dom.finalNextBtn.textContent =
+          state.finalIndex === FINAL_CHALLENGE_PROBLEMS.length - 1
+            ? "Generate Factory Performance Report ➜"
+            : "Next Factory Problem ➜";
+
+        dom.finalChoices.innerHTML = "";
+        prob.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "game-btn w-full rounded-xl border border-slate-600 bg-[#101827] p-4 text-left text-sm sm:text-base font-semibold text-white hover:border-purple-400";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => {
+            if (state.finalAnswered) return;
+            state.finalAnswered = true;
+
+            const buttons = Array.from(dom.finalChoices.querySelectorAll("button"));
+            buttons.forEach((b, bIdx) => {
+              b.disabled = true;
+              if (bIdx === prob.correct) {
+                b.className = "w-full rounded-xl border-2 border-[#22c55e] bg-emerald-950/60 p-4 text-left text-sm sm:text-base font-bold text-emerald-100";
+              } else if (bIdx === idx) {
+                b.className = "w-full rounded-xl border-2 border-[#ef4444] bg-rose-950/60 p-4 text-left text-sm sm:text-base font-semibold text-rose-100";
+              }
+            });
+
+            if (idx === prob.correct) {
+              state.finalScore += 25;
+              state.coins += 100;
+              state.xp += 100;
+              state.streak += 1;
+              state.bestStreak = Math.max(state.bestStreak, state.streak);
+              syncStatsUI();
+              sfxCorrect();
+              dom.finalFeedback.className = "mt-5 rounded-xl border border-[#22c55e]/50 bg-emerald-950/50 p-4 text-sm text-emerald-100";
+              dom.finalFeedback.innerHTML = `<strong class="text-[#22c55e]">✅ Solution Applied! (+25 Challenge Pts · +100 Coins · +100 XP)</strong><p class="mt-1">${prob.explain}</p>`;
+            } else {
+              state.streak = 0;
+              syncStatsUI();
+              sfxWrong();
+              dom.finalFeedback.className = "mt-5 rounded-xl border border-[#ef4444]/50 bg-rose-950/50 p-4 text-sm text-rose-100";
+              dom.finalFeedback.innerHTML = `<strong class="text-[#ef4444]">❌ Suboptimal Action</strong><p class="mt-1">${prob.explain}</p>`;
+            }
+
+            dom.finalLiveScore.textContent = `${state.finalScore} / 100`;
+            dom.finalFeedback.classList.remove("hidden");
+            dom.finalNextBtn.classList.remove("hidden");
+          });
+          dom.finalChoices.appendChild(btn);
+        });
+      }
+
+      // Animated Conveyor Belt Canvas
+      let beltAnimId = null;
+      let beltOffset = 0;
+
+      function startConveyorAnimation(score) {
+        if (beltAnimId !== null) {
+          cancelAnimationFrame(beltAnimId);
+          beltAnimId = null;
+        }
+        const canvas = dom.beltCanvas;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        function resizeCanvas() {
+          const rect = canvas.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const width = Math.max(280, Math.floor(rect.width));
+          const height = 190;
+          if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+            canvas.width = width * dpr;
+            canvas.height = height * dpr;
+          }
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          return { width, height };
+        }
+
+        const speed = score >= 75 ? 2.8 : score >= 50 ? 1.8 : 1.0;
+
+        function drawFrame() {
+          const { width, height } = resizeCanvas();
+          ctx.clearRect(0, 0, width, height);
+
+          // Factory floor guide line
+          ctx.fillStyle = "rgba(56, 189, 248, 0.08)";
+          ctx.fillRect(0, 0, width, 42);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "600 12px Inter, sans-serif";
+          ctx.fillText(`PLANT LINE STATUS — ${STUDENT_INFO.name} (${STUDENT_INFO.rollNumber})`, 16, 25);
+
+          const beltY = 122;
+          const beltH = 26;
+
+          // Conveyor belt deck
+          ctx.fillStyle = "#334155";
+          ctx.beginPath();
+          ctx.roundRect(16, beltY, width - 32, beltH, 8);
+          ctx.fill();
+
+          // Moving belt slats
+          beltOffset = (beltOffset + speed) % 36;
+          ctx.strokeStyle = "#64748b";
+          ctx.lineWidth = 2;
+          for (let x = 24 - beltOffset; x < width - 24; x += 36) {
+            ctx.beginPath();
+            ctx.moveTo(x, beltY + 3);
+            ctx.lineTo(x, beltY + beltH - 3);
+            ctx.stroke();
+          }
+
+          // Rollers underneath
+          ctx.fillStyle = "#475569";
+          for (let rx = 40; rx < width - 30; rx += 68) {
+            ctx.beginPath();
+            ctx.arc(rx, beltY + beltH + 12, 9, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Moving product crates
+          const spacing = 135;
+          const span = Math.max(240, width - 40);
+          const count = Math.max(2, Math.floor(span / spacing));
+          for (let i = 0; i < count; i++) {
+            const rawX = 24 + ((i * spacing + beltOffset * 1.35) % span);
+            const crateW = 48;
+            const crateH = 38;
+            const crateY = beltY - crateH;
+
+            ctx.fillStyle = score >= 75 ? "#facc15" : score >= 50 ? "#38bdf8" : "#94a3b8";
+            ctx.beginPath();
+            ctx.roundRect(rawX, crateY, crateW, crateH, 6);
+            ctx.fill();
+
+            ctx.fillStyle = "#0f172a";
+            ctx.font = "bold 16px Inter, sans-serif";
+            ctx.fillText("📦", rawX + 13, crateY + 25);
+          }
+
+          beltAnimId = requestAnimationFrame(drawFrame);
+        }
+
+        drawFrame();
+      }
+
+      // Render Performance Report & Certificate
+      function renderPerformanceReport() {
+        const score = state.lastReportScore;
+        let ratingLabel = "BRONZE - KEEP IMPROVING";
+        let ratingClasses = "border-amber-600/50 bg-amber-950/60 text-amber-300";
+
+        if (score >= 75) {
+          ratingLabel = "GOLD - FACTORY EXCELLENCE";
+          ratingClasses = "border-[#facc15]/60 bg-amber-400/20 text-[#facc15]";
+        } else if (score >= 50) {
+          ratingLabel = "SILVER - GOOD MANAGEMENT";
+          ratingClasses = "border-[#38bdf8]/60 bg-sky-400/20 text-[#38bdf8]";
+        }
+
+        dom.reportRatingBadge.className = `rounded-2xl border px-4 py-3 text-center font-black text-xs sm:text-sm ${ratingClasses}`;
+        dom.reportRatingBadge.textContent = `🏅 ${ratingLabel}`;
+        dom.beltSpeedLabel.textContent = score >= 75 ? "Peak Scientific Flow (GOLD)" : score >= 50 ? "Steady Line Flow (SILVER)" : "Baseline Flow (BRONZE)";
+
+        const metrics = [
+          { label: "Final Challenge", value: `${score} / 100`, color: "text-[#facc15]" },
+          { label: "Total Coins", value: `${state.coins} 🪙`, color: "text-[#facc15]" },
+          { label: "Total XP", value: `${state.xp} ⭐`, color: "text-[#38bdf8]" },
+          { label: "Best Streak", value: `${state.bestStreak} 🔥`, color: "text-[#22c55e]" }
+        ];
+
+        dom.reportMetricsGrid.innerHTML = metrics
+          .map(
+            (m) => `
+            <div class="rounded-2xl border border-slate-700 bg-[#101827] p-4">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">${m.label}</div>
+              <div class="mt-1 text-xl sm:text-2xl font-black ${m.color}">${m.value}</div>
+            </div>
+          `
+          )
+          .join("");
+
+        dom.certScoreSummary.innerHTML = `
+          <div>
+            <div class="text-[11px] font-bold uppercase text-amber-800">Challenge</div>
+            <div class="text-lg font-black text-amber-950">${score}/100</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase text-amber-800">XP Earned</div>
+            <div class="text-lg font-black text-amber-950">${state.xp}</div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase text-amber-800">Rating</div>
+            <div class="text-sm sm:text-base font-black text-amber-950">${score >= 75 ? "GOLD" : score >= 50 ? "SILVER" : "BRONZE"}</div>
+          </div>
+        `;
+
+        try {
+          const formattedDate = new Date().toLocaleDateString(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+          });
+          dom.certDateText.textContent = formattedDate;
+        } catch (_err) {
+          dom.certDateText.textContent = "Completed";
+        }
+
+        startConveyorAnimation(score);
+        sfxVictory();
+        speakText(`Congratulations ${STUDENT_INFO.name}! You completed Factory Quest with a ${score} out of 100 factory challenge score.`);
+      }
+
+      // Event Listeners
+      dom.brandHomeBtn.addEventListener("click", () => {
+        sfxClick();
+        showScreen("home");
+      });
+
+      dom.soundBtn.addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        syncStatsUI();
+        if (state.soundEnabled) {
+          sfxClick();
+          showBanner("Sound effects enabled.", "info");
+        } else {
+          if ("speechSynthesis" in window) {
+            try {
+              window.speechSynthesis.cancel();
+            } catch (_e) {}
+          }
+          showBanner("Sound and voice muted.", "info");
+        }
+      });
+
+      dom.voiceBtn.addEventListener("click", () => {
+        state.voiceEnabled = !state.voiceEnabled;
+        syncStatsUI();
+        if (state.voiceEnabled && state.soundEnabled) {
+          sfxClick();
+          speakText("Voice narration enabled.");
+          showBanner("Voice narration enabled.", "info");
+        } else {
+          showBanner("Voice narration turned off.", "info");
+        }
+      });
+
+      dom.diffPills.forEach((pill) => {
+        pill.addEventListener("click", () => {
+          sfxClick();
+          setDifficulty(pill.dataset.diff);
+        });
+      });
+
+      dom.openHowBtn.addEventListener("click", () => {
+        sfxClick();
+        dom.howPanel.classList.remove("hidden");
+      });
+
+      dom.closeHowBtn.addEventListener("click", () => {
+        sfxClick();
+        dom.howPanel.classList.add("hidden");
+      });
+
+      dom.startGameBtn.addEventListener("click", () => {
+        sfxClick();
+        renderMissionMap();
+        showScreen("map");
+        speakText(`Welcome ${STUDENT_INFO.name}! Choose your next mission on the factory map.`);
+      });
+
+      dom.mapHomeBtn.addEventListener("click", () => {
+        sfxClick();
+        showScreen("home");
+      });
+
+      dom.mapResetBtn.addEventListener("click", () => {
+        sfxClick();
+        resetGameState();
+        renderMissionMap();
+        showBanner("Progress reset to 0/6 missions. Ready for a fresh run!", "info");
+      });
+
+      dom.launchFinalBtn.addEventListener("click", () => {
+        sfxClick();
+        startFinalChallenge();
+      });
+
+      dom.missionBackMapBtn.addEventListener("click", () => {
+        sfxClick();
+        stopMissionTimer();
+        renderMissionMap();
+        showScreen("map");
+      });
+
+      dom.missionContinueBtn.addEventListener("click", () => {
+        sfxClick();
+        completeCurrentMissionFlow();
+      });
+
+      dom.checkpointContinueBtn.addEventListener("click", () => {
+        sfxClick();
+        renderMissionMap();
+        showScreen("map");
+      });
+
+      dom.finalNextBtn.addEventListener("click", () => {
+        sfxClick();
+        state.finalIndex += 1;
+        renderFinalChallengeStep();
+      });
+
+      dom.reportToMapBtn.addEventListener("click", () => {
+        sfxClick();
+        renderMissionMap();
+        showScreen("map");
+      });
+
+      dom.reportToCertBtn.addEventListener("click", () => {
+        sfxClick();
+        dom.printCertBtn.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+
+      dom.printCertBtn.addEventListener("click", () => {
+        sfxClick();
+        window.print();
+      });
+
+      dom.playAgainBtn.addEventListener("click", () => {
+        sfxClick();
+        resetGameState();
+        renderMissionMap();
+        showScreen("map");
+        showBanner("Starting a new Factory Quest run!", "success");
+      });
+
+      // Initialize
+      syncStatsUI();
+      setDifficulty("Medium");
+      showScreen("home");
+    })();
+  </script>
+</body>
+</html>
